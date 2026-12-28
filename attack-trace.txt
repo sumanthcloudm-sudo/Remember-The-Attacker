@@ -1,0 +1,24 @@
+CONTEXTCON HACKATHON - FULL ATTACK TEST
+
+Risk Points: 210
+Transaction Amount: $5000
+Login Agent: SUSPICIOUS
+Behavior Agent: SUSPICIOUS
+Transaction & Recovery Agent: SUSPICIOUS
+Event ID: EVT-E209DA2364
+
+Final Decision: BLOCK_TRANSACTION
+
+Meko Promoted Memory:
+SYNTHETIC TEST PATTERN: A new device login followed by a password or MFA reset and an unusual-location transaction is a potential account takeover pattern.
+
+Meko Memory Match:
+Retrieved Meko promoted attacker pattern matched: new device + password reset + unusual location
+
+Local Correlation Rules:
+1. Password/MFA reset followed by new-device login
+2. New-device login + unusual location + high-value transaction
+3. Repeated failed logins + recovery request + new payee
+
+Outcome: Pending confirmation
+Analyzed at: 22:56:36
