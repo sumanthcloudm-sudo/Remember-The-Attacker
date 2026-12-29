@@ -1,3 +1,4 @@
+
 import asyncio
 import json
 import streamlit as st
@@ -5,7 +6,9 @@ import streamlit as st
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-DATAPACK_ID = "4428131a-20eb-426c-9efb-3071d7fc804f"
+RAW_SIGNALS_ID = "64775b48-3211-4aa7-9201-b9b4d8112619"
+CONFIRMED_FRAUD_ID = "82b9df91-0e88-4d39-845c-a82763046f75"
+
 CONVERSATION_ID = "a0fe920b55744985a3cf066462fef9fc"
 AGENT_ID = "fraud_dashboard:untitled"
 MEKO_URL = "https://mcp.mekodata.ai/mcp"
@@ -34,7 +37,6 @@ def parse_result(result):
 
             if "chunk_text" in entry:
                 output.append(entry["chunk_text"])
-
             elif "memory" in entry:
                 output.append("Stored fraud memory: " + entry["memory"])
 
@@ -51,38 +53,47 @@ async def _search():
         async with ClientSession(read, write) as session:
             await session.initialize()
 
-            queries = [
-                "account takeover detection shared rules risk decisions agent responsibilities",
-                "correlate new device login account recovery password reset suspicious transaction across customer accounts",
-                "fraud patterns account takeover new device password reset unusual location cross-channel signals"
-            ]
-
             results = []
 
-            for query in queries:
+            datapacks = [
+                (
+                    "RAW SIGNALS",
+                    RAW_SIGNALS_ID,
+                    "unverified suspicious activity new device failed login password reset unusual location"
+                ),
+                (
+                    "CONFIRMED FRAUD",
+                    CONFIRMED_FRAUD_ID,
+                    "confirmed account takeover fraud patterns evidence verified outcome"
+                ),
+            ]
+
+            for label, datapack_id, query in datapacks:
                 response = await session.call_tool(
                     "knowledgebase_search",
                     arguments={
                         "query": query,
                         "conversation_id": CONVERSATION_ID,
-                        "datapack_id": DATAPACK_ID,
+                        "datapack_id": datapack_id,
                         "limit": 10
                     }
                 )
+
+                results.append(f"--- {label} DATAPACK ---")
                 results.extend(parse_result(response))
 
-            memory_result = await session.call_tool(
-                "memory_search",
-                arguments={
-                    "query": queries[2],
-                    "conversation_id": CONVERSATION_ID,
-                    "datapack_id": DATAPACK_ID,
-                    "agent_id": AGENT_ID,
-                    "limit": 10
-                }
-            )
+                memory_result = await session.call_tool(
+                    "memory_search",
+                    arguments={
+                        "query": query,
+                        "conversation_id": CONVERSATION_ID,
+                        "datapack_id": datapack_id,
+                        "agent_id": AGENT_ID,
+                        "limit": 10
+                    }
+                )
 
-            results.extend(parse_result(memory_result))
+                results.extend(parse_result(memory_result))
 
             return list(dict.fromkeys(results))
 
