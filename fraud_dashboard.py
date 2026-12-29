@@ -33,7 +33,7 @@ if "meko_knowledge" in st.session_state:
         st.warning("No shared knowledge retrieved.")
 
 if st.session_state.get("meko_error"):
-    st.error(st.session_state.meko_error)
+    st.info("Live Meko Cloud memory is not configured in this deployment. Fraud detection continues using local rules.")
 
 with st.expander("View Meko Shared Knowledge"):
     for chunk in st.session_state.get("meko_knowledge", []):
@@ -397,7 +397,7 @@ st.write("Prepared from your AI_Fraud_Detection datapack knowledge.")
 st.write("HIGH → BLOCK_TRANSACTION")
 st.write("MEDIUM → REVIEW_TRANSACTION")
 st.write("LOW → APPROVE_TRANSACTION")
-st.caption("Live Meko Cloud retrieval is connected. Shared knowledge is available to support fraud detection. Detection decisions currently use the local rule engine.")
+st.caption("Meko Cloud integration is available when configured. Detection decisions currently use the local rule engine.")
 
 st.divider()
 st.header("Detection Results")
