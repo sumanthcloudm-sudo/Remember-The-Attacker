@@ -1,6 +1,6 @@
 import asyncio
 import json
-import os
+import streamlit as st
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -42,7 +42,7 @@ def parse_result(result):
 
 
 async def _search():
-    api_key = os.environ["MEKO_API_KEY"]
+    api_key = st.secrets["MEKO_API_KEY"]
     headers = {"Authorization": f"Bearer {api_key}"}
 
     async with streamablehttp_client(
